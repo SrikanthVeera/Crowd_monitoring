@@ -13,10 +13,8 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cors());
 
 // MongoDB connection (replace with your own connection string)
-mongoose.connect('process.env.mongo_URL', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-}).then(() => {
+require('dotenv').config();
+mongoose.connect(process.env.mongo_URL || 'mongodb://localhost:27017').then(() => {
     console.log('Connected to MongoDB');
 }).catch(err => {
     console.error('MongoDB connection failed:', err);

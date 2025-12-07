@@ -7,8 +7,9 @@ const mongoose = require('mongoose');
 
 const cors = require('cors');
 
+require('dotenv').config();
 
-const uri = "process.env.mongo_URL";
+const uri = process.env.mongo_URL || "mongodb://localhost:27017";
 
 const client = new MongoClient(uri);
 let collection;
@@ -187,10 +188,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-mongoose.connect('process.env.mongo_URL', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-}).then(() => {
+mongoose.connect(process.env.mongo_URL || 'mongodb://localhost:27017').then(() => {
     console.log('Connected to MongoDB');
 }).catch(err => {
     console.error('MongoDB connection failed:', err);
