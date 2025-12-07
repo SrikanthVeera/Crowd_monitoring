@@ -59,7 +59,7 @@ def predict_future_count(location, time_interval_minutes, model):
     predicted_count = model.predict(future_data)[0]
     return predicted_count
 
-location = (18.5369, 73.8567)
+location = (13.0097, 80.2209)
 time_interval = 30  
 predicted_count = predict_future_count(location, time_interval, model)
 print(f'Predicted crowd count in the next {time_interval} minutes: {predicted_count}')

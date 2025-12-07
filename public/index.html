@@ -561,7 +561,7 @@ video {
         <h1>Crowd Tracking Dashboard</h1>
         <nav>
             <a href="crowd" style="color: white; margin-left: 20px;">Home</a>
-            <a href="https://github.com/erenyeager101" style="color: white; margin-left: 20px;">About</a>
+            <a href="#" style="color: white; margin-left: 20px;">About</a>
         </nav>
     </div>
 
@@ -596,22 +596,22 @@ video {
                 <h2>Crowd Statistics</h2>
                 <p>Peak Crowd: <span id="peak-crowd">Loading...</span></p>
                 <p>Average Crowd: <span id="average-crowd">Loading...</span></p>
-                <h3>Most Preferred Shop</h3>
+                <h3>Least Crowded Hospital</h3>
                 <p id="preferred-shop">Loading...</p>
-                <h3>Avoid These Shops</h3>
+                <h3>Most Crowded Hospitals</h3>
                 <p id="avoid-shop">Loading...</p>
             </div>
 
             <div class="info-panel">
                 <h2>Crowd Count Prediction</h2>
                 <form onsubmit="event.preventDefault(); predictCount();">
-                    <label for="shop-name">Shop Name:</label>
+                    <label for="shop-name">Hospital Name:</label>
                     <select id="shop-name" required>
-                        <option value="18.5204,73.8567">Zudio</option>
-                        <option value="18.5250,73.8567">Phoenix Mall</option>
-                        <option value="18.5369,73.8567">Kaka Halwai</option>
-                        <option value="18.5650,73.8567">Shaniwar Peth</option>
-                        <option value="18.5850,73.8567">Starbucks</option>
+                        <option value="13.0569,80.2425">Apollo Hospitals Chennai</option>
+                        <option value="13.0604,80.2548">Fortis Malar Hospital</option>
+                        <option value="13.0097,80.2209">MIOT International</option>
+                        <option value="13.0338,80.2314">Kauvery Hospital</option>
+                        <option value="13.0878,80.2785">Government General Hospital</option>
                     </select><br><br>
 
                     <label for="time-interval">Time Interval (minutes):</label>
@@ -626,22 +626,22 @@ video {
                 <h2 id="prediction-result">Prediction result will appear here.</h2>
             </div>
             <div id="pinned-shops">
-                <h4>Pinned Shops</h4>
+                <h4>Pinned Hospitals</h4>
                 <ul id="shop-list"></ul>
-                <label for="search-shop">Search Shop by Name:</label>
-                <input type="text" id="search-shop" placeholder="Enter shop name" />
+                <label for="search-shop">Search Hospital by Name:</label>
+                <input type="text" id="search-shop" placeholder="Enter hospital name" />
                 <button id="search-button">Search</button>
                 <p id="search-result">Search results will appear here...</p>
             </div>
 
             <div>
-                <label for="shop-select">Select Shop:</label>
+                <label for="shop-select">Select Hospital:</label>
                 <select id="shop-select">
-                    <option value="Zudio">Zudio</option>
-                    <option value="Phoenix Mall">Phoenix Mall</option>
-                    <option value="Kaka Halwai">Kaka Halwai</option>
-                    <option value="Shaniwar Peth">Shaniwar Peth</option>
-                    <option value="Starbucks">Starbucks</option>
+                    <option value="Apollo Hospitals Chennai">Apollo Hospitals Chennai</option>
+                    <option value="Fortis Malar Hospital">Fortis Malar Hospital</option>
+                    <option value="MIOT International">MIOT International</option>
+                    <option value="Kauvery Hospital">Kauvery Hospital</option>
+                    <option value="Government General Hospital">Government General Hospital</option>
                 </select>
             </div>
             <div>
@@ -698,29 +698,29 @@ video {
 
     <section class="shop-comparison">
         <div class="selection-container">
-            <h2>Compare Shop Trends</h2>
+            <h2>Compare Hospital Trends</h2>
             <div class="shop-selector">
-                <label for="shop1">Select Shop 1:</label>
+                <label for="shop1">Select Hospital 1:</label>
                 <select id="shop1">
-                    <option value="0">Kaka Halwai</option>
-                    <option value="1">Phoenix Mall</option>
-                    <option value="2">Zudio</option>
+                    <option value="0">MIOT International</option>
+                    <option value="1">Fortis Malar Hospital</option>
+                    <option value="2">Apollo Hospitals Chennai</option>
                 </select>
             </div>
     
             <div class="shop-selector">
-                <label for="shop2">Select Shop 2:</label>
+                <label for="shop2">Select Hospital 2:</label>
                 <select id="shop2">
-                    <option value="0">Kaka Halwai</option>
-                    <option value="1">Phoenix Mall</option>
-                    <option value="2">Zudio</option>
+                    <option value="0">MIOT International</option>
+                    <option value="1">Fortis Malar Hospital</option>
+                    <option value="2">Apollo Hospitals Chennai</option>
                 </select>
             </div>
         </div>
     
         <canvas id="trendCanvas"></canvas>
     
-        <button onclick="drawChart()" class="compare-button">Compare Shops</button>
+        <button onclick="drawChart()" class="compare-button">Compare Hospitals</button>
     </section>
     <section class="project-end">
         <div class="cards-container">
@@ -741,7 +741,7 @@ video {
             <div class="card">
                 <h3>More of our projects here</h3>
                 <p>Explore the diversified project we made and if you like them and want to collaborate visit here .</p>
-                <a href="https://github.com/erenyeager101" class="btn">Connect</a>
+                <a href="#" class="btn">Connect</a>
             </div>
         </div>
     
@@ -759,9 +759,9 @@ video {
                 <h2>Quick Links</h2>
                 <ul>
                     <li><a href="crowd">Home</a></li>
-                    <li><a href="https://github.com/erenyeager101">About</a></li>
-                    <li><a href="https://devfolio.co/@kunal2005">Projects</a></li>
-                    <li><a href="https://portfolio-kunal-sonne.vercel.app/">My portfolio</a></li>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Projects</a></li>
+                    <li><a href="#">My portfolio</a></li>
                     <li><a href="contact">Contact</a></li>
                 </ul>
             </div>
@@ -777,10 +777,10 @@ video {
         <div class="footer-bottom">
             <p>&copy; SY-IT-C. | Designed by Group-15 under EDI guide Prof. Preethi Bailke</p>
             <div class="socials">
-                <a href="https://twitter.com/yourprofile"><i class="fab fa-twitter"></i></a>
-                <a href="https://github.com/erenyeager101"><i class="fab fa-github"></i></a>
-                <a href="https://devfolio.co/@kunal2005"><i class="fab fa-figma"></i></a>
-                <a href="https://www.youtube.com/@yourprofile"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-figma"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
             </div>
         </div>
     </footer>
@@ -821,19 +821,34 @@ video {
        let trendChart = null;  // Global variable to hold the chart instance
 
 async function fetchPastTrend(latitude, longitude, timeInterval) {
-    const response = await fetch('http://127.0.0.1:5000/past_trend', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            latitude: latitude,
-            longitude: longitude,
-            time_interval: timeInterval
-        })
-    });
-    const data = await response.json();
-    return data.trend_data;  
+    try {
+        const response = await fetch('http://127.0.0.1:5000/past_trend', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                latitude: latitude,
+                longitude: longitude,
+                time_interval: timeInterval
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        return data.trend_data;
+    } catch (error) {
+        console.error('Error fetching past trend:', error);
+        throw error;
+    }
 }
 
 function formatTimeToHour(timestamp) {
@@ -855,55 +870,99 @@ function formatTimeToHour(timestamp) {
 
 async function drawChart() {
     const shops = [
-        { name: 'Kaka Halwai', latitude: 18.5369, longitude: 73.8567 },
-        { name: 'Pheonix Mall', latitude: 18.5250, longitude: 73.8567 },
-        { name: 'Zudio', latitude: 18.5204, longitude: 73.8567 }
+        { name: 'MIOT International', latitude: 13.0097, longitude: 80.2209 },
+        { name: 'Fortis Malar Hospital', latitude: 13.0604, longitude: 80.2548 },
+        { name: 'Apollo Hospitals Chennai', latitude: 13.0569, longitude: 80.2425 }
     ];
     const timeInterval = 30;  
 
     // Get user-selected shops
-    const shop1Index = document.getElementById('shop1').value;
-    const shop2Index = document.getElementById('shop2').value;
+    const shop1Index = parseInt(document.getElementById('shop1').value);
+    const shop2Index = parseInt(document.getElementById('shop2').value);
 
     const selectedShops = [shops[shop1Index], shops[shop2Index]];
 
     const datasets = [];
+    let allTimestamps = [];
 
     try {
+        // Show loading message
+        const ctx = document.getElementById('trendCanvas').getContext('2d');
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.font = '20px Arial';
+        ctx.fillText('Loading comparison data...', 150, 250);
+
         // Destroy the previous chart if it exists
         if (trendChart) {
             trendChart.destroy();
         }
 
         for (const shop of selectedShops) {
-            const trendData = await fetchPastTrend(shop.latitude, shop.longitude, timeInterval);
+            try {
+                const trendData = await fetchPastTrend(shop.latitude, shop.longitude, timeInterval);
 
-            const timestamps = trendData.map(item => formatTimeToHour(item.timestamp));  
-            const predictedCounts = trendData.map(item => item.predicted_count);
+                if (!trendData || trendData.length === 0) {
+                    console.warn(`No data for ${shop.name}`);
+                    continue;
+                }
 
-            datasets.push({
-                label: shop.name,
-                data: predictedCounts, 
-                borderColor: getRandomColor(),  
-                fill: false,
-                tension: 0.1
-            });
+                const timestamps = trendData.map(item => formatTimeToHour(item.timestamp));  
+                const predictedCounts = trendData.map(item => Math.round(item.predicted_count));
+
+                if (allTimestamps.length === 0) {
+                    allTimestamps = timestamps;
+                }
+
+                datasets.push({
+                    label: shop.name,
+                    data: predictedCounts, 
+                    borderColor: getRandomColor(),  
+                    backgroundColor: 'transparent',
+                    fill: false,
+                    tension: 0.3,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                });
+            } catch (err) {
+                console.error(`Error fetching data for ${shop.name}:`, err);
+                alert(`Failed to fetch data for ${shop.name}. Make sure Flask server is running on port 5000.`);
+            }
         }
 
-        const ctx = document.getElementById('trendCanvas').getContext('2d');
+        if (datasets.length === 0) {
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            ctx.font = '16px Arial';
+            ctx.fillStyle = 'red';
+            ctx.fillText('No data available. Start Flask server: python app_model.py', 50, 250);
+            return;
+        }
+
         trendChart = new Chart(ctx, {
             type: 'line', 
             data: {
-                labels: datasets[0]?.data?.map((_, index) => datasets[0].data[index]) || [],  
+                labels: allTimestamps,
                 datasets: datasets   
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Hospital Crowd Comparison - Past Trends',
+                        font: { size: 16 }
+                    },
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
                 scales: {
                     x: {
                         title: {
                             display: true,
-                            text: 'Time (hours)'
+                            text: 'Time'
                         },
                         ticks: {
                             maxTicksLimit: 10
@@ -912,7 +971,7 @@ async function drawChart() {
                     y: {
                         title: {
                             display: true,
-                            text: 'Crowd Count'
+                            text: 'Crowd Count (People)'
                         },
                         beginAtZero: true
                     }
@@ -920,7 +979,8 @@ async function drawChart() {
             }
         });
     } catch (error) {
-        console.error('Error fetching trend data:', error);
+        console.error('Error creating chart:', error);
+        alert('Error creating comparison chart. Check console for details.');
     }
 }
 
@@ -938,11 +998,11 @@ function getRandomColor() {
     
     <script>
         const shopNames = {
-            '18.5204,73.8567': 'Zudio',
-            '18.5250,73.8567': 'Pheonix Mall',
-            '18.5369,73.8567': 'Kaka Halwai',
-            '18.5650,73.8567': 'Shaniwar Peth',
-            '18.5850,73.8567': 'Starbucks',
+            '13.0569,80.2425': 'Apollo Hospitals Chennai',
+            '13.0604,80.2548': 'Fortis Malar Hospital',
+            '13.0097,80.2209': 'MIOT International',
+            '13.0338,80.2314': 'Kauvery Hospital',
+            '13.0878,80.2785': 'Government General Hospital',
         };
     
         async function predictCount() {

@@ -9,7 +9,7 @@ const cors = require('cors');
 
 require('dotenv').config();
 
-const uri = process.env.mongo_URL || "mongodb://localhost:27017";
+const uri = process.env.mongo_URL || "mongodb://127.0.0.1:27017";
 
 const client = new MongoClient(uri);
 let collection;
@@ -17,12 +17,14 @@ let collection;
 async function connectToDatabase() {
     try {
         await client.connect();
-        console.log('MongoDB connected successfully');
+        console.log('✓ MongoDB connected successfully');
         const db = client.db('home');
         collection = db.collection('blogs');
     } catch (err) {
-        console.error('Failed to connect to MongoDB:', err);
-        process.exit(1); 
+        console.error('✗ Failed to connect to MongoDB:', err);
+        console.error('⚠️  Server will continue without MongoDB. Some features may not work.');
+        console.error('   Make sure MongoDB is running: net start MongoDB');
+        // Don't exit - let server run without MongoDB
     }
 }
 app.use(express.static('admin'));
@@ -39,10 +41,22 @@ app.get('/crowd', (req, res) => {
 });
 app.get('/data', async (req, res) => {
     console.log('Received request to fetch data');
+    
+    // Check if MongoDB is connected
+    if (!collection) {
+        console.log('⚠️  MongoDB not connected. Returning empty data.');
+        return res.json({
+            data: [],
+            maxCrowd: 0,
+            averageCrowd: 0,
+            preferredShop: { lat: '', lng: '', count: 0 }
+        });
+    }
+    
     try {
         console.log('Fetching data from MongoDB...');
         const data = await collection.find({}).sort({ timestamp: -1 }).limit(50).toArray();
-        console.log('Data fetched successfully. Number of documents:', data.length);
+        console.log('✓ Data fetched successfully. Number of documents:', data.length);
 
         let maxCrowd = 0;
         let totalCrowd = 0;
@@ -94,6 +108,18 @@ app.get('/history', async (req, res) => {
 app.post('/update_data', async (req, res) => {
     const { coordinates, count } = req.body;
 
+    // Check if MongoDB is connected
+    if (!collection) {
+        console.log('⚠️  MongoDB not connected. Data not saved.');
+        return res.json({
+            status: "warning",
+            message: "MongoDB not connected",
+            maxCrowd: count,
+            averageCrowd: count,
+            preferredShop: { lat: coordinates.latitude, lng: coordinates.longitude, count }
+        });
+    }
+
     try {
         console.log('Inserting new data into MongoDB:', { coordinates, count });
         const result = await collection.insertOne({
@@ -101,7 +127,7 @@ app.post('/update_data', async (req, res) => {
             count,
             timestamp: new Date()
         });
-        console.log("Data inserted into MongoDB:", result);
+        console.log("✓ Data inserted into MongoDB:", result.insertedId);
 
         const data = await collection.find({}).sort({ timestamp: -1 }).limit(50).toArray();
         let maxCrowd = 0;
@@ -153,11 +179,11 @@ app.get('/history', async (req, res) => {
     const pastTime = new Date(currentTime - time * 60 * 1000);  
 
     const shopCoordinates = {
-        'Zudio': { latitude: 18.5204, longitude: 73.8567 },
-        'Pheonix Mall': { latitude: 18.5250, longitude: 73.8567 },
-        'Kaka Halwai': { latitude: 18.5369, longitude: 73.8567 },
-        'Shaniwar Peth': { latitude: 18.5650, longitude: 73.8567 },
-        'Starbucks': { latitude: 18.5850, longitude: 73.8567 }
+        'Apollo Hospitals Chennai': { latitude: 13.0569, longitude: 80.2425 },
+        'Fortis Malar Hospital': { latitude: 13.0604, longitude: 80.2548 },
+        'MIOT International': { latitude: 13.0097, longitude: 80.2209 },
+        'Kauvery Hospital': { latitude: 13.0338, longitude: 80.2314 },
+        'Government General Hospital': { latitude: 13.0878, longitude: 80.2785 }
         
     };
 
@@ -188,7 +214,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-mongoose.connect(process.env.mongo_URL || 'mongodb://localhost:27017').then(() => {
+mongoose.connect(process.env.mongo_URL || 'mongodb://127.0.0.1:27017/crowd_monitoring').then(() => {
     console.log('Connected to MongoDB');
 }).catch(err => {
     console.error('MongoDB connection failed:', err);
@@ -317,9 +343,15 @@ app.get('/api/heatmap', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
-connectToDatabase().then(() => {
-    app.listen(port, () => {
-        console.log(`Server is running on http://localhost:${port}`);
-    });
+// Start server regardless of MongoDB connection
+app.listen(port, () => {
+    console.log('=' * 60);
+    console.log(`✓ Server is running on http://localhost:${port}`);
+    console.log(`✓ Dashboard: http://localhost:${port}/crowd`);
+    console.log(`✓ Admin: http://localhost:${port}/`);
+    console.log('=' * 60);
 });
+
+// Connect to MongoDB (non-blocking)
+connectToDatabase();
 

@@ -1,9 +1,38 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const map = L.map('map').setView([18.5204, 73.8567], 13);
+    const map = L.map('map').setView([13.0569, 80.2425], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
+
+    // Add legend to map
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function(map) {
+        const div = L.DomUtil.create('div', 'legend');
+        div.innerHTML = `
+            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+                <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: bold;">Crowd Safety Level</h4>
+                <div style="margin: 5px 0; display: flex; align-items: center;">
+                    <div style="width: 20px; height: 20px; background: #00ff00; border-radius: 50%; margin-right: 8px;"></div>
+                    <span style="font-size: 12px;"><strong>SAFE</strong> (0-30 people)</span>
+                </div>
+                <div style="margin: 5px 0; display: flex; align-items: center;">
+                    <div style="width: 20px; height: 20px; background: #ffff00; border-radius: 50%; margin-right: 8px;"></div>
+                    <span style="font-size: 12px;"><strong>MODERATE</strong> (31-60 people)</span>
+                </div>
+                <div style="margin: 5px 0; display: flex; align-items: center;">
+                    <div style="width: 20px; height: 20px; background: #ff9900; border-radius: 50%; margin-right: 8px;"></div>
+                    <span style="font-size: 12px;"><strong>CROWDED</strong> (61-90 people)</span>
+                </div>
+                <div style="margin: 5px 0; display: flex; align-items: center;">
+                    <div style="width: 20px; height: 20px; background: #ff0000; border-radius: 50%; margin-right: 8px;"></div>
+                    <span style="font-size: 12px;"><strong>HIGH RISK</strong> (90+ people)</span>
+                </div>
+            </div>
+        `;
+        return div;
+    };
+    legend.addTo(map);
 
     const markers = {};
     let circles = {};
@@ -11,18 +40,45 @@ document.addEventListener('DOMContentLoaded', () => {
     let totalCrowd = 0;
     let numberOfShops = 0;
     const shopNames = {
-        '18.5204,73.8567': 'Zudio',
-        '18.5250,73.8567': 'Pheonix Mall',
-        '18.5369,73.8567': 'Kaka Halwai',
-        '18.5650,73.8567': 'Shaniwar Peth',
-        '18.5850,73.8567': 'Starbucks',
+        '13.0569,80.2425': 'Apollo Hospitals Chennai',
+        '13.0604,80.2548': 'Fortis Malar Hospital',
+        '13.0097,80.2209': 'MIOT International',
+        '13.0338,80.2314': 'Kauvery Hospital',
+        '13.0878,80.2785': 'Government General Hospital',
     };
 
-    function createIcon(color) {
+    function getCrowdLevel(count) {
+        // Define crowd thresholds
+        if (count <= 30) {
+            return { color: '#00ff00', level: 'SAFE', icon: '✓' }; // Green
+        } else if (count <= 60) {
+            return { color: '#ffff00', level: 'MODERATE', icon: '⚠' }; // Yellow
+        } else if (count <= 90) {
+            return { color: '#ff9900', level: 'CROWDED', icon: '⚠' }; // Orange
+        } else {
+            return { color: '#ff0000', level: 'HIGH RISK', icon: '✕' }; // Red
+        }
+    }
+
+    function createIcon(count) {
+        const crowdInfo = getCrowdLevel(count);
         return L.divIcon({
             className: 'custom-icon',
-            html: `<div style="background-color: ${color}; width: 20px; height: 20px; border-radius: 50%;"></div>`,
-            iconSize: [20, 20]
+            html: `<div style="
+                background-color: ${crowdInfo.color}; 
+                width: 30px; 
+                height: 30px; 
+                border-radius: 50%; 
+                border: 3px solid white;
+                box-shadow: 0 0 10px rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+                font-weight: bold;
+                color: ${count > 60 ? 'white' : 'black'};
+            ">${crowdInfo.icon}</div>`,
+            iconSize: [30, 30]
         });
     }
 
@@ -50,15 +106,38 @@ document.addEventListener('DOMContentLoaded', () => {
                     const longitude = item.coordinates.longitude.toFixed(4); 
                     const key = `${latitude},${longitude}`;
 
-                    const shopName = shopNames[key] || 'Unknown Shop';  
-                    const color = item.count > 3 ? 'red' : 'yellow';
+                    const shopName = shopNames[key] || 'Unknown Hospital';
+                    const crowdInfo = getCrowdLevel(item.count);
+                    
+                    // Create popup content with safety status
+                    const popupContent = `
+                        <div style="font-family: Arial; min-width: 200px;">
+                            <h3 style="margin: 0 0 10px 0; color: #333;">${shopName}</h3>
+                            <div style="margin: 5px 0;">
+                                <strong>Current Crowd:</strong> ${item.count} people
+                            </div>
+                            <div style="margin: 5px 0; padding: 8px; background-color: ${crowdInfo.color}; 
+                                        border-radius: 5px; text-align: center; font-weight: bold;
+                                        color: ${item.count > 60 ? 'white' : 'black'};">
+                                ${crowdInfo.icon} ${crowdInfo.level}
+                            </div>
+                            <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                                ${crowdInfo.level === 'SAFE' ? '✓ Low crowd - Safe to visit' : 
+                                  crowdInfo.level === 'MODERATE' ? '⚠ Moderate crowd - Exercise caution' :
+                                  crowdInfo.level === 'CROWDED' ? '⚠ High crowd - Consider waiting' :
+                                  '✕ Very crowded - Avoid if possible'}
+                            </div>
+                        </div>
+                    `;
+                    
                     if (!markers[key]) {
-                        const marker = L.marker([item.coordinates.latitude, item.coordinates.longitude], { icon: createIcon(color) }).addTo(map)
-                            .bindPopup(`Shop Name: ${shopName}<br>Shop Count: ${item.count}`);
+                        const marker = L.marker([item.coordinates.latitude, item.coordinates.longitude], 
+                            { icon: createIcon(item.count) }).addTo(map)
+                            .bindPopup(popupContent);
                         markers[key] = marker;
                     } else {
-                        markers[key].setPopupContent(`Shop Name: ${shopName}<br>Shop Count: ${item.count}`);
-                        markers[key].setIcon(createIcon(color));
+                        markers[key].setPopupContent(popupContent);
+                        markers[key].setIcon(createIcon(item.count));
                     }
 
                     if (circles[key]) {

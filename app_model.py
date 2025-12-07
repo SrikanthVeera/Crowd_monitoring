@@ -20,10 +20,41 @@ for record in data_cursor:
     record.pop('_id', None)  
     data.append(record)
 
+# Initialize model with default data if no data exists
+if len(data) == 0:
+    print("No data found in MongoDB. Using default training data...")
+    # Create sample data for Tamil Nadu hospitals
+    default_data = []
+    hospitals = [
+        {'latitude': 13.0569, 'longitude': 80.2425},  # Apollo
+        {'latitude': 13.0604, 'longitude': 80.2548},  # Fortis
+        {'latitude': 13.0097, 'longitude': 80.2209},  # MIOT
+        {'latitude': 13.0338, 'longitude': 80.2314},  # Kauvery
+        {'latitude': 13.0878, 'longitude': 80.2785},  # Govt Hospital
+    ]
+    
+    for hospital in hospitals:
+        for hour in range(24):
+            for day in range(7):
+                count = np.random.randint(10, 100)  # Random crowd count
+                default_data.append({
+                    'coordinates': hospital,
+                    'count': count,
+                    'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                })
+    data = default_data
+
 df = pd.DataFrame(data)
 
-df['latitude'] = df['coordinates'].apply(lambda x: x['latitude'] if isinstance(x, dict) else None)
-df['longitude'] = df['coordinates'].apply(lambda x: x['longitude'] if isinstance(x, dict) else None)
+# Handle coordinates safely
+try:
+    df['latitude'] = df['coordinates'].apply(lambda x: x.get('latitude') if isinstance(x, dict) and 'latitude' in x else None)
+    df['longitude'] = df['coordinates'].apply(lambda x: x.get('longitude') if isinstance(x, dict) and 'longitude' in x else None)
+except Exception as e:
+    print(f"Error processing coordinates: {e}")
+    df['latitude'] = None
+    df['longitude'] = None
+
 df = df.drop(columns=['coordinates'])
 df['timestamp'] = pd.to_datetime(df['timestamp'])
 df['hour'] = df['timestamp'].dt.hour
@@ -32,11 +63,25 @@ df['month'] = df['timestamp'].dt.month
 df['minute'] = df['timestamp'].dt.minute
 df = df.dropna(subset=['latitude', 'longitude'])
 
+if len(df) == 0:
+    print("Warning: No valid data available. Model will use minimal training.")
+    # Create minimal training data
+    df = pd.DataFrame({
+        'latitude': [13.0569, 13.0604, 13.0097],
+        'longitude': [80.2425, 80.2548, 80.2209],
+        'hour': [10, 14, 18],
+        'day_of_week': [1, 2, 3],
+        'month': [12, 12, 12],
+        'minute': [0, 30, 45],
+        'count': [50, 75, 60]
+    })
+
 X = df[['latitude', 'longitude', 'hour', 'day_of_week', 'month', 'minute']]
 y = df['count']
 
 model = RandomForestRegressor(n_estimators=100, random_state=42)
 model.fit(X, y)
+print(f"Model trained successfully with {len(df)} records!")
 
 def predict_future_count(latitude, longitude, time_interval_minutes):
     current_time = datetime.now()

@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const map = L.map('map').setView([18.5204, 73.8567], 13);
+    const map = L.map('map').setView([13.0569, 80.2425], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -10,11 +10,37 @@ document.addEventListener('DOMContentLoaded', () => {
     let totalCrowd = 0;
     let numberOfShops = 0;
 
-    function createIcon(color) {
+    function getCrowdLevel(count) {
+        if (count <= 30) {
+            return { color: '#00ff00', level: 'SAFE', icon: '✓' };
+        } else if (count <= 60) {
+            return { color: '#ffff00', level: 'MODERATE', icon: '⚠' };
+        } else if (count <= 90) {
+            return { color: '#ff9900', level: 'CROWDED', icon: '⚠' };
+        } else {
+            return { color: '#ff0000', level: 'HIGH RISK', icon: '✕' };
+        }
+    }
+
+    function createIcon(count) {
+        const crowdInfo = getCrowdLevel(count);
         return L.divIcon({
             className: 'custom-icon',
-            html: `<div style="background-color: ${color}; width: 20px; height: 20px; border-radius: 50%;"></div>`,
-            iconSize: [20, 20]
+            html: `<div style="
+                background-color: ${crowdInfo.color}; 
+                width: 30px; 
+                height: 30px; 
+                border-radius: 50%; 
+                border: 3px solid white;
+                box-shadow: 0 0 10px rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+                font-weight: bold;
+                color: ${count > 60 ? 'white' : 'black'};
+            ">${crowdInfo.icon}</div>`,
+            iconSize: [30, 30]
         });
     }
 
@@ -32,15 +58,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 data.forEach(item => {
                     const key = `${item.coordinates.latitude},${item.coordinates.longitude}`;
-                    const color = item.count > 10 ? 'red' : 'yellow';
+                    const crowdInfo = getCrowdLevel(item.count);
+                    
+                    const popupContent = `
+                        <div style="font-family: Arial; min-width: 200px;">
+                            <h3 style="margin: 0 0 10px 0;">Hospital</h3>
+                            <div><strong>Crowd:</strong> ${item.count} people</div>
+                            <div style="margin-top: 8px; padding: 8px; background-color: ${crowdInfo.color}; 
+                                        border-radius: 5px; text-align: center; font-weight: bold;
+                                        color: ${item.count > 60 ? 'white' : 'black'};">
+                                ${crowdInfo.icon} ${crowdInfo.level}
+                            </div>
+                        </div>
+                    `;
 
                     if (!markers[key]) {
-                        const marker = L.marker([item.coordinates.latitude, item.coordinates.longitude], { icon: createIcon(color) }).addTo(map)
-                            .bindPopup(`Shop Count: ${item.count}`);
+                        const marker = L.marker([item.coordinates.latitude, item.coordinates.longitude], 
+                            { icon: createIcon(item.count) }).addTo(map)
+                            .bindPopup(popupContent);
                         markers[key] = marker;
                     } else {
-                        markers[key].setPopupContent(`Shop Count: ${item.count}`);
-                        markers[key].setIcon(createIcon(color));
+                        markers[key].setPopupContent(popupContent);
+                        markers[key].setIcon(createIcon(item.count));
                     }
 
                     // Calculate statistics
@@ -103,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     document.addEventListener('DOMContentLoaded', () => {
-        const map = L.map('map').setView([18.5204, 73.8567], 13);
+        const map = L.map('map').setView([13.0569, 80.2425], 13);
     
         // Adding OpenStreetMap tiles (background)
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
