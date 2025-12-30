@@ -97,6 +97,16 @@ def predict_future_count(latitude, longitude, time_interval_minutes):
     predicted_count = model.predict(future_data)[0]
     return predicted_count
 
+@app.route('/', methods=['GET'])
+def home():
+    return jsonify({
+        'message': 'Crowd Monitoring Prediction API is running',
+        'endpoints': {
+            '/predict': 'POST - Predict future crowd count',
+            '/past_trend': 'POST - Get past trend data'
+        }
+    })
+
 @app.route('/past_trend', methods=['POST'])
 def past_trend():
     try:
